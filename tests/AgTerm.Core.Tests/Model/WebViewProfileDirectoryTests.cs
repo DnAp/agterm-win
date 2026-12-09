@@ -39,6 +39,27 @@ public class WebViewProfileDirectoryTests
     }
 
     [Fact]
+    public void ProfileFollowsTheStateDirectoryVariable()
+    {
+        // An instance started with AGTERM_STATE_DIR must get its own browser profile. Sharing the
+        // default one makes WebView2 attach it to the running app's browser and GPU processes, so
+        // anything done to the test instance's renderer processes hits the user's own terminals.
+        var stateDir = Path.Combine(Path.GetTempPath(), "agterm-isolated");
+
+        Assert.Equal(
+            Path.Combine(stateDir, "webview2"),
+            WebViewProfile.DirectoryFor(stateDir));
+    }
+
+    [Fact]
+    public void ProfileWithoutTheStateDirectoryVariableIsTheRealUserOne()
+    {
+        Assert.Equal(
+            Path.Combine(PersistenceStore.RealUserDirectory, "webview2"),
+            WebViewProfile.DirectoryFor(null));
+    }
+
+    [Fact]
     public void ProfileDefaultsToTheRealUserStateDirectory()
     {
         // no explicit state dir: the app's own ~\.agterm-win, the same root as workspaces.json
